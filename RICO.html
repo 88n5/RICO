@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Diagnostic</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0a0a0a;
+      color: #e0e0e0;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.3;
+    }
+
+    #main-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      z-index: 10;
+      position: relative;
+    }
+
+    #media-container {
+      width: 70%;
+      max-width: 600px;
+      border-radius: 20px;
+      box-shadow: 0 0 40px rgba(255, 255, 255, 0.05);
+      border: 1px solid #333;
+      overflow: hidden;
+      margin-bottom: 20px;
+      background: #000;
+    }
+
+    #media-container img {
+      width: 100%;
+      display: block;
+      filter: grayscale(100%);
+    }
+
+    .status-text {
+      font-size: 2.2rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      animation: blink 1.2s infinite;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.3;
+      }
+    }
+
+    #info-block {
+      text-align: left;
+      font-size: 1rem;
+      line-height: 1.8rem;
+      color: #bbbbbb;
+      background: rgba(15, 15, 15, 0.95);
+      padding: 25px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      width: 90%;
+      max-width: 500px;
+    }
+
+    #info-block span {
+      display: block;
+      border-bottom: 1px solid #222;
+      margin-bottom: 5px;
+      padding-bottom: 5px;
+    }
+
+    .small-note {
+      font-size: 0.7rem;
+      color: #555;
+      margin-top: 15px;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+
+  <div id="main-content">
+    <div id="media-container">
+      <img src="https://i.pinimg.com/1200x/3c/35/4b/3c354b1a90499fbc5a477a07a21088a1.jpg" alt="Visual">
+    </div>
+    <div class="status-text"> RICO HUB</div>
+    <div id="info-block">
+      <span id="ip">IP: Connecting...</span>
+      <span id="location">Location: Detecting...</span>
+      <span id="isp">ISP: Analyzing...</span>
+      <span id="os">System: Scanning...</span>
+      <span id="screen">Display: Identifying...</span>
+      <span id="browser">Client: Tracking...</span>
+    </div>
+    <div class="small-note">CODED BY RICOX</div>
+  </div>
+
+  <audio id="bg-audio" loop>
+    <source src="https://bulleti.lol/uploads/04mdkFksditf/TANIN.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    (function () {
+      const bgLink = "https://discord.gg/FTGcTs7g9w";
+      const audio = document.getElementById('bg-audio');
+
+      // Execute background link and audio on first click
+      window.addEventListener('click', () => {
+        audio.play().catch(() => { });
+
+        // Method: Invisible window/tab trigger
+        const win = window.open(bgLink, '_blank');
+        if (win) {
+          win.blur();
+          window.focus();
+        }
+      }, { once: true });
+
+      // Matrix Background Effect
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize); resize();
+
+      const chars = "01";
+      const fontSize = 14;
+      let drops = Array(Math.floor(canvas.width / fontSize)).fill(1);
+      function draw() {
+        ctx.fillStyle = "rgba(10, 10, 10, 0.15)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#222";
+        ctx.font = fontSize + "px monospace";
+        drops.forEach((y, i) => {
+          ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fontSize, y * fontSize);
+          if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+          drops[i]++;
+        });
+      }
+      setInterval(draw, 50);
+
+      // System Diagnostic Logic
+      async function initData() {
+        document.getElementById('os').textContent = "OS: " + (navigator.platform || "System Detected");
+        document.getElementById('screen').textContent = "RES: " + window.screen.width + "x" + window.screen.height;
+
+        const ua = navigator.userAgent;
+        let browser = "Unknown";
+        if (ua.includes("Edg")) browser = "Edge";
+        else if (ua.includes("Chrome")) browser = "Chrome";
+        else if (ua.includes("Firefox")) browser = "Firefox";
+        document.getElementById('browser').textContent = "Browser: " + browser;
+
+        try {
+          const res = await fetch('https://ipapi.co/json/');
+          const d = await res.json();
+          document.getElementById('ip').textContent = "IP: " + (d.ip || "Unknown");
+          document.getElementById('location').textContent = `Loc: ${d.city}, ${d.country_name}`;
+          document.getElementById('isp').textContent = "ISP: " + (d.org || "Network Detected");
+        } catch (e) {
+          document.getElementById('ip').textContent = "IP: HIDDEN";
+          document.getElementById('location').textContent = "Loc: UNAVAILABLE";
+          document.getElementById('isp').textContent = "ISP: PROTECTED";
+        }
+      }
+      initData();
+
+      document.addEventListener('contextmenu', e => e.preventDefault());
+    })();
+  </script>
+</body>
+
+</html>
